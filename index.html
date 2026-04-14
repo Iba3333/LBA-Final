@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LBA (Logistics Business Administration) Quiz</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f0f8ff;
+            --text-color: #333;
+            --correct-bg: #d4edda;
+            --correct-border: #c3e6cb;
+            --correct-text: #155724;
+            --wrong-bg: #f8d7da;
+            --wrong-border: #f5c6cb;
+            --wrong-text: #721c24;
+            --explanation-bg: #e2e3e5;
+            --white: #ffffff;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 30px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            height: 20px;
+            overflow: hidden;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .options label {
+            display: block;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: var(--white);
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .options label:hover {
+            background: #eef5fa;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: inherit;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button.submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--white);
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 30px;
+        }
+
+        button.submit-btn:hover {
+            background-color: #003d82;
+        }
+
+        /* Feedback Styles (Hidden by default) */
+        .explanation, .model-answer, .feedback-icon {
+            display: none;
+        }
+
+        .explanation, .model-answer {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: var(--explanation-bg);
+            border-left: 5px solid var(--primary-color);
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .model-answer {
+            background-color: #e8f4fd;
+            border-left-color: #2196F3;
+        }
+
+        .model-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        /* Correct/Wrong Classes */
+        .correct-ans {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text);
+        }
+
+        .wrong-ans {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text);
+        }
+
+        .feedback-icon {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .score-board {
+            display: none;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 30px;
+            padding: 20px;
+            background: #eef5fa;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>LBA Final Quiz</h1>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <form id="quizForm">
+        
+        <!-- SECTION 1: MULTIPLE CHOICE -->
+        <h2>Section 1: Multiple Choice</h2>
+
+        <div class="question-card" data-type="mc" data-answer="A">
+            <div class="question-title">1. What does SWOT stand for?</div>
+            <div class="options">
+                <label><input type="radio" name="q1" value="A"> A) Strengths, Weaknesses, Opportunities, and Threats</label>
+                <label><input type="radio" name="q1" value="B"> B) Strengths, Weaknesses, Operations, and Tactics</label>
+                <label><input type="radio" name="q1" value="C"> C) Sales, Wealth, Opportunities, and Threats</label>
+                <label><input type="radio" name="q1" value="D"> D) Strategy, Weaknesses, Objectives, and Tactics</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> SWOT stands for Strengths, Weaknesses, Opportunities, and Threats. It is a strategic tool used to evaluate internal and external factors affecting performance.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">2. Which of the following is an example of a business failure due to Unexpected Rapid Growth?</div>
+            <div class="options">
+                <label><input type="radio" name="q2" value="A"> A) Toys "R" Us</label>
+                <label><input type="radio" name="q2" value="B"> B) Webvan</label>
+                <label><input type="radio" name="q2" value="C"> C) JCPenney</label>
+                <label><input type="radio" name="q2" value="D"> D) Blockbuster</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Webvan failed due to expanding too fast without enough demand, which is an example of unexpected rapid growth.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">3. What is the meaning of Profit according to the text?</div>
+            <div class="options">
+                <label><input type="radio" name="q3" value="A"> A) An internal "Strength" in a company's SWOT analysis.</label>
+                <label><input type="radio" name="q3" value="B"> B) Bringing in enough revenue to cover business expenses.</label>
+                <label><input type="radio" name="q3" value="C"> C) Hiring a manufacturer to create products.</label>
+                <label><input type="radio" name="q3" value="D"> D) Analyzing Political, Economic, Social, and Technological factors.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Profit is bringing in enough revenue to cover business expenses; the inability to make a profit directly causes business failure.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="A">
+            <div class="question-title">4. Which of the following is an example of achieving business success?</div>
+            <div class="options">
+                <label><input type="radio" name="q4" value="A"> A) Providing standout customer service</label>
+                <label><input type="radio" name="q4" value="B"> B) Suffering from sales decline</label>
+                <label><input type="radio" name="q4" value="C"> C) Excessive investment in fixed assets</label>
+                <label><input type="radio" name="q4" value="D"> D) Lack of market understanding</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Examples of achieving success include providing standout customer service, being a strong leader, analyzing competition, building personal customer relationships, and setting hard deadlines for goals.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="C">
+            <div class="question-title">5. What factors does PESTEL add to the standard PEST analysis?</div>
+            <div class="options">
+                <label><input type="radio" name="q5" value="A"> A) Profit and Economics</label>
+                <label><input type="radio" name="q5" value="B"> B) Political and Social</label>
+                <label><input type="radio" name="q5" value="C"> C) Environmental and Legal</label>
+                <label><input type="radio" name="q5" value="D"> D) Evaluation and Leadership</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> PESTEL is an extension of PEST that adds Environmental (e.g., pollution laws, climate) and Legal (e.g., discrimination and safety laws) factors.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">6. Why is quality important for a business?</div>
+            <div class="options">
+                <label><input type="radio" name="q6" value="A"> A) It disrupts and slows down production.</label>
+                <label><input type="radio" name="q6" value="B"> B) It helps avoid waste, ensures repeat business, and builds brand loyalty.</label>
+                <label><input type="radio" name="q6" value="C"> C) It is the main reason firms enter international business.</label>
+                <label><input type="radio" name="q6" value="D"> D) It guarantees the company will not face unexpected rapid growth.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Quality is important because it helps avoid waste, ensures repeat business, increases sales, reduces return rates, and builds brand loyalty by improving reputation.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">7. Which organization is highlighted as the most integrated trade block in the world, formed in 1951?</div>
+            <div class="options">
+                <label><input type="radio" name="q7" value="A"> A) League of Arab States (LAS)</label>
+                <label><input type="radio" name="q7" value="B"> B) European Union (EU)</label>
+                <label><input type="radio" name="q7" value="C"> C) United Nations (UN)</label>
+                <label><input type="radio" name="q7" value="D"> D) World Trade Organization (WTO)</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> The document highlights the European Union (EU) as the most integrated trade block in the world, formed in 1951.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">8. How does the text define an unethical practice?</div>
+            <div class="options">
+                <label><input type="radio" name="q8" value="A"> A) A collection of principles and rules for an organization.</label>
+                <label><input type="radio" name="q8" value="B"> B) Any action that does not align with established moral principles.</label>
+                <label><input type="radio" name="q8" value="C"> C) Failing to cover business expenses.</label>
+                <label><input type="radio" name="q8" value="D"> D) An agreement where companies combine resources.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Unethical Practice is defined as any action that does not align with these established moral principles.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">9. What are the causes of business success according to the text?</div>
+            <div class="options">
+                <label><input type="radio" name="q9" value="A"> A) Unpredictable economic conditions and poor cash flow.</label>
+                <label><input type="radio" name="q9" value="B"> B) Effectively fulfilling responsibilities to customers, employees, investors, the public, and management.</label>
+                <label><input type="radio" name="q9" value="C"> C) Hiring a manufacturer to create products.</label>
+                <label><input type="radio" name="q9" value="D"> D) Personal use of project funds.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Success is driven by effectively fulfilling responsibilities to customers, employees, investors, the public, and management.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="C">
+            <div class="question-title">10. What is a Joint Venture?</div>
+            <div class="options">
+                <label><input type="radio" name="q10" value="A"> A) A company whose 100% common stock is owned by a parent company.</label>
+                <label><input type="radio" name="q10" value="B"> B) Hiring a manufacturer to create products.</label>
+                <label><input type="radio" name="q10" value="C"> C) An agreement where two or more companies combine resources on a project or service.</label>
+                <label><input type="radio" name="q10" value="D"> D) A regional organization of Arab states in the Middle East.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Joint Venture is an agreement where two or more companies combine resources on a project or service (e.g., Sony Ericsson).</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="A">
+            <div class="question-title">11. What does LAS stand for and when was it formed?</div>
+            <div class="options">
+                <label><input type="radio" name="q11" value="A"> A) League of Arab States, formed on March 22, 1945.</label>
+                <label><input type="radio" name="q11" value="B"> B) Logistics Administration System, formed in 1951.</label>
+                <label><input type="radio" name="q11" value="C"> C) Legal and Social standards, formed in 2000.</label>
+                <label><input type="radio" name="q11" value="D"> D) League of Associated Subsidiaries, formed on March 22, 1945.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> The League of Arab States (LAS) is a regional organization of Arab states in the Middle East and North Africa, formed in Cairo on March 22, 1945.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="B">
+            <div class="question-title">12. What increases the likelihood of business failure for entrepreneurs?</div>
+            <div class="options">
+                <label><input type="radio" name="q12" value="A"> A) Fulfilling responsibilities to investors.</label>
+                <label><input type="radio" name="q12" value="B"> B) When risks such as competition, changes in prices and styles, and unpredictable economic conditions are high.</label>
+                <label><input type="radio" name="q12" value="C"> C) Bringing in enough revenue to cover business expenses.</label>
+                <label><input type="radio" name="q12" value="D"> D) Providing standout customer service.</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Entrepreneurs face risks involving competition, changes in prices and styles, and unpredictable economic conditions. Whenever these risks are high, the likelihood of business failure is also high.</div>
+        </div>
+
+        <!-- SECTION 2: TRUE OR FALSE -->
+        <h2>Section 2: True or False</h2>
+
+        <div class="question-card" data-type="mc" data-answer="True">
+            <div class="question-title">13. Business ethics define right and wrong practices; failure to follow them is considered unethical.</div>
+            <div class="options">
+                <label><input type="radio" name="q13" value="True"> True</label>
+                <label><input type="radio" name="q13" value="False"> False</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Business ethics define right and wrong practices; failure to follow them is considered unethical.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="False">
+            <div class="question-title">14. Tax laws and employment laws are categorized under Environmental factors in PESTEL.</div>
+            <div class="options">
+                <label><input type="radio" name="q14" value="True"> True</label>
+                <label><input type="radio" name="q14" value="False"> False</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> False. Tax and laws for employees are categorized under Political factors (tax laws, employment laws) in PEST, and Legal factors (health and safety laws) in PESTEL.</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="True">
+            <div class="question-title">15. Sony Ericsson is an example of a Joint Venture.</div>
+            <div class="options">
+                <label><input type="radio" name="q15" value="True"> True</label>
+                <label><input type="radio" name="q15" value="False"> False</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> Joint Venture is a business agreement where companies combine resources (e.g., Sony Ericsson).</div>
+        </div>
+
+        <div class="question-card" data-type="mc" data-answer="False">
+            <div class="question-title">16. Corporate Social Responsibilities (CSR) include initiatives focused only on profitability and R&D.</div>
+            <div class="options">
+                <label><input type="radio" name="q16" value="True"> True</label>
+                <label><input type="radio" name="q16" value="False"> False</label>
+            </div>
+            <div class="explanation">📘 <b>Explanation:</b> False. Corporate Social Responsibilities include initiatives focused on the Environment, Community Development, the Workplace, and Human Resources.</div>
+        </div>
+
+        <!-- SECTION 3: SHORT ANSWER -->
+        <h2>Section 3: Short Answer</h2>
+
+        <div class="question-card" data-type="text">
+            <div class="question-title">17. Write down advice from either Steve Jobs or Elon Musk based on the text.</div>
+            <input type="text" class="text-input" placeholder="Type your answer here...">
+            <div class="model-answer">
+                <div class="model-title">Model Answer:</div>
+                You can use Steve Jobs or Elon Musk as examples:<br>
+                • Steve Jobs: 1) Be willing to fail. 2) Question everything. 3) Focus. 4) Make great products.<br>
+                • Elon Musk: 1) Never give up. 2) Take a risk. 3) Have a great product. 4) Work super hard.
+            </div>
+        </div>
+
+        <div class="question-card" data-type="text">
+            <div class="question-title">18. Explain Business Failure.</div>
+            <input type="text" class="text-input" placeholder="Type your answer here...">
+            <div class="model-answer">
+                <div class="model-title">Model Answer:</div>
+                Business failure refers to a company stopping operations because it is unable to make a profit or generate enough revenue to cover its expenses.
+            </div>
+        </div>
+
+        <div class="question-card" data-type="text">
+            <div class="question-title">19. Explain SWOT Analysis and give examples.</div>
+            <input type="text" class="text-input" placeholder="Type your answer here...">
+            <div class="model-answer">
+                <div class="model-title">Model Answer:</div>
+                SWOT analysis is a strategic tool that evaluates a business's internal and external factors.<br>
+                • Internal: Strengths (Profitability, R&D) and Weaknesses (Lack of skilled labor, poor management).<br>
+                • External: Opportunities (Global markets, unmet needs) and Threats (Economic downturn, internet competition).
+            </div>
+        </div>
+
+        <!-- SECTION 4: LONG ANSWER -->
+        <h2>Section 4: Long Answer</h2>
+
+        <div class="question-card" data-type="text">
+            <div class="question-title">20. Explain the process of Quality Control.</div>
+            <textarea class="text-input" placeholder="Type your detailed explanation here..."></textarea>
+            <div class="model-answer">
+                <div class="model-title">Model Answer:</div>
+                Quality control is a specific system used to inspect the quality of the goods or services produced to ensure they meet a good standard. Unlike quality assurance, quality control specifically checks the final outputs at the end of the production process. It is not disruptive to production because inspectors carry out checks while workers continue producing.
+            </div>
+        </div>
+
+        <div class="question-card" data-type="text">
+            <div class="question-title">21. Explain PESTEL.</div>
+            <textarea class="text-input" placeholder="Type your detailed explanation here..."></textarea>
+            <div class="model-answer">
+                <div class="model-title">Model Answer:</div>
+                PESTEL analysis is an extension of PEST used to assess macroeconomic factors that impact a business. It evaluates:<br>
+                • Political: Government laws, tax laws, and FDA regulations.<br>
+                • Economic: Recessions, taxes, and inflation rates.<br>
+                • Social: Lifestyles, health consciousness, and cultural trends.<br>
+                • Technological: Cybersecurity, online databases, and POS systems.<br>
+                • Environmental: Weather changes, pollution laws, and eco-friendly practices.<br>
+                • Legal: Discrimination laws, consumer protection, and copyright laws.
+            </div>
+        </div>
+
+        <div class="question-card" data-type="text">
+            <div class="question-title">22. Explain Quality Assurance and why it’s important, with good and bad examples.</div>
+            <textarea class="text-input" placeholder="Type your detailed explanation here..."></textarea>
+            <div class="model-answer">
+                <div class="model-title">Model Answer:</div>
+                Quality assurance is a proactive approach involving the whole business focusing on quality to prevent problems from arising early in the production process.<br>
+                • Good (Advantages): It reduces waste (lowering production costs), motivates workers by giving them responsibility, and builds an improved reputation that can increase sales.<br>
+                • Bad (Disadvantages): It can disrupt and slow down production because workers must stop to check their own work, it costs a lot of money to train workers to assess quality, and employees may resist taking on this added responsibility.
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit Quiz</button>
+        <div class="score-board" id="scoreBoard"></div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("quizForm");
+        const inputs = document.querySelectorAll('input, textarea');
+        const progressBar = document.getElementById('progressBar');
+        const totalInputs = inputs.length; // Includes all radio buttons and text areas
+
+        // Progress Bar Logic
+        form.addEventListener('input', () => {
+            const mcQuestions = document.querySelectorAll('.question-card[data-type="mc"]');
+            const textQuestions = document.querySelectorAll('.question-card[data-type="text"]');
+            
+            let answered = 0;
+
+            mcQuestions.forEach(q => {
+                const checked = q.querySelector('input[type="radio"]:checked');
+                if (checked) answered++;
+            });
+
+            textQuestions.forEach(q => {
+                const text = q.querySelector('.text-input').value.trim();
+                if (text.length > 0) answered++;
+            });
+
+            const totalQuestions = mcQuestions.length + textQuestions.length;
+            const progress = (answered / totalQuestions) * 100;
+            progressBar.style.width = progress + '%';
+        });
+
+        // Submission Logic
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            
+            let score = 0;
+            const mcQuestions = document.querySelectorAll('.question-card[data-type="mc"]');
+            const totalMC = mcQuestions.length;
+
+            // Grade Multiple Choice / True False
+            mcQuestions.forEach(card => {
+                const correctAnswer = card.getAttribute("data-answer");
+                const options = card.querySelectorAll("label");
+                const checkedInput = card.querySelector('input[type="radio"]:checked');
+                const explanation = card.querySelector('.explanation');
+
+                // Disable inputs
+                card.querySelectorAll('input').forEach(input => input.disabled = true);
+                
+                // Show Explanation
+                explanation.style.display = "block";
+
+                options.forEach(label => {
+                    const input = label.querySelector('input');
+                    
+                    // Highlight correct answer green
+                    if (input.value === correctAnswer) {
+                        label.classList.add("correct-ans");
+                        label.innerHTML += ' <span class="feedback-icon">✅</span>';
+                    }
+
+                    // Highlight user's wrong answer red
+                    if (input.checked && input.value !== correctAnswer) {
+                        label.classList.add("wrong-ans");
+                        label.innerHTML += ' <span class="feedback-icon">❌</span>';
+                    }
+                });
+
+                if (checkedInput && checkedInput.value === correctAnswer) {
+                    score++;
+                }
+            });
+
+            // Display Model Answers for Text Fields
+            const textQuestions = document.querySelectorAll('.question-card[data-type="text"]');
+            textQuestions.forEach(card => {
+                const modelAnswer = card.querySelector('.model-answer');
+                const input = card.querySelector('.text-input');
+                
+                input.disabled = true; // Disable typing after submit
+                modelAnswer.style.display = "block";
+            });
+
+            // Show Score
+            const scoreBoard = document.getElementById("scoreBoard");
+            scoreBoard.style.display = "block";
+            scoreBoard.innerHTML = `Your Score: ${score} / ${totalMC} (Auto-graded MC/TF)<br><span style="font-size:0.5em; color:#666;">*Short and Long answers must be self-reviewed against the model answers.</span>`;
+            
+            // Hide submit button to prevent resubmission
+            document.getElementById("submitBtn").style.display = "none";
+            
+            // Scroll to top to see results
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+</script>
+
+</body>
+</html>
